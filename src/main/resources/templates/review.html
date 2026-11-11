@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -225,7 +224,8 @@
 <main>
 
     <a class="button"
-       th:href="@{/teacher/gradebook}">
+       th:href="@{/teacher/gradebook}"
+       id="backToGradebook">
         ← Back to Gradebook
     </a>
 
@@ -437,6 +437,27 @@
      *   "Player.java": "..."
      * }
      */
+    // Preserve the originating gradebook class when reviewing a submission.
+    // The gradebook opens this page with ?classId=<selected class>.
+    const reviewClassId = new URLSearchParams(window.location.search).get("classId");
+    if (reviewClassId && /^\d+$/.test(reviewClassId)) {
+        const backLink = document.getElementById("backToGradebook");
+        const backUrl = new URL(backLink.href);
+        backUrl.searchParams.set("classId", reviewClassId);
+        backLink.href = backUrl.toString();
+
+        // Carry the class through grade submission as well. The controller
+        // must read this parameter when constructing its redirect.
+        const gradeForm = document.querySelector('.card form[method="post"]');
+        if (gradeForm) {
+            const classField = document.createElement("input");
+            classField.type = "hidden";
+            classField.name = "returnClassId";
+            classField.value = reviewClassId;
+            gradeForm.appendChild(classField);
+        }
+    }
+
     const submittedFiles =
         /*[[${sourceFiles}]]*/ {};
 

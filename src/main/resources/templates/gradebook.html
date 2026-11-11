@@ -7,6 +7,8 @@
 
     <title>Gradebook | Cobabe Code LMS</title>
 
+    <meta name="selected-class-id" th:content="${selectedClassId}">
+
     <meta name="gradebook-base"
           th:content="@{/teacher/gradebook}">
 
@@ -128,6 +130,28 @@
 
         tbody tr:nth-child(even) .student-name {
             background: #263449;
+        }
+        /* Highlight student name when hovering over a grade */
+
+        tbody tr:hover .student-name {
+            background: #f97316;
+            color: #111827;
+            font-weight: bold;
+            box-shadow: inset 0 0 0 2px #fdba74;
+        }
+
+        /* Highlight the average in the same row */
+
+        tbody tr:hover .average {
+            background: #475569;
+            color: white;
+        }
+
+        /* Subtle highlight across the grade row */
+
+        tbody tr:hover td.grade {
+            box-shadow: inset 0 2px 0 #94a3b8,
+            inset 0 -2px 0 #94a3b8;
         }
 
         .average-heading, .average {
@@ -958,10 +982,17 @@
             ""
         );
 
+        const selectedClassId = document.querySelector(
+            'meta[name="selected-class-id"]'
+        ).content;
+        const classQuery = selectedClassId
+            ? "?classId=" + encodeURIComponent(selectedClassId)
+            : "";
+
         if (submissionId) {
             window.location.href =
                 teacherBase + "/submission/" +
-                encodeURIComponent(submissionId);
+                encodeURIComponent(submissionId) + classQuery;
             return;
         }
 
@@ -969,7 +1000,7 @@
             window.location.href =
                 teacherBase + "/submission/draft/" +
                 encodeURIComponent(studentId) + "/" +
-                encodeURIComponent(assignmentId);
+                encodeURIComponent(assignmentId) + classQuery;
             return;
         }
 

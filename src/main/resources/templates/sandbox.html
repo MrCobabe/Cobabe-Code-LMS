@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -179,6 +178,27 @@
         .file-toolbar button {
             padding: 7px 11px;
         }
+
+        /* Cheat Codes reference panel */
+        .editor-area { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+        .editor-area.cheats-open { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+        .editor-area > .panel { min-width: 0; }
+        .editor-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .cheat-toggle { padding: 7px 12px; font-size: 13px; }
+        .cheat-panel { display: none; position: sticky; top: 12px; max-height: min(85vh, 900px); }
+        .cheats-open .cheat-panel { display: flex; flex-direction: column; }
+        .cheat-search { width: calc(100% - 24px); margin: 12px; padding: 10px; background: #0b1220; border: 1px solid #64748b; border-radius: 6px; color: white; }
+        .cheat-results { overflow-y: auto; padding: 0 12px 12px; }
+        .cheat-topic { margin: 12px 0; border: 1px solid #334155; border-radius: 6px; overflow: hidden; }
+        .cheat-topic summary { cursor: pointer; padding: 10px; background: #1e293b; font-weight: bold; }
+        .cheat-content { padding: 10px; }
+        .cheat-content p { font-size: 13px; line-height: 1.5; color: #cbd5e1; }
+        .cheat-content pre { background: #020617; color: #a7f3d0; padding: 10px; overflow-x: auto; font-size: 12px; line-height: 1.5; white-space: pre; }
+        .cheat-copy { padding: 6px 10px; font-size: 12px; }
+        @media (max-width: 850px) {
+            .editor-area.cheats-open { grid-template-columns: minmax(0, 1fr); }
+            .cheat-panel { position: static; max-height: 480px; }
+        }
     </style>
 </head>
 
@@ -225,29 +245,41 @@
 
 <main class="workspace">
 
-    <section class="panel">
-        <div class="panel-heading">Java Source Files</div>
+    <div class="editor-area" id="editorArea">
+        <section class="panel">
+            <div class="panel-heading editor-heading">
+                <span>Java Source Files</span>
+                <button type="button" id="cheatToggle" class="cheat-toggle"
+                        aria-expanded="false" aria-controls="cheatPanel">📖 Cheat Codes</button>
+            </div>
 
-        <div class="file-toolbar">
-            <div id="fileTabs"
-                 role="tablist"
-                 aria-label="Java source files"></div>
+            <div class="file-toolbar">
+                <div id="fileTabs"
+                     role="tablist"
+                     aria-label="Java source files"></div>
 
-            <button type="button" id="addFileButton" disabled>
-                + File
-            </button>
+                <button type="button" id="addFileButton" disabled>
+                    + File
+                </button>
 
-            <button type="button" id="renameFileButton" disabled>
-                Rename
-            </button>
+                <button type="button" id="renameFileButton" disabled>
+                    Rename
+                </button>
 
-            <button type="button" id="deleteFileButton" disabled>
-                Delete
-            </button>
-        </div>
+                <button type="button" id="deleteFileButton" disabled>
+                    Delete
+                </button>
+            </div>
 
-        <div id="editor"></div>
-    </section>
+            <div id="editor"></div>
+        </section>
+        <aside class="panel cheat-panel" id="cheatPanel" aria-label="Java Cheat Codes">
+            <div class="panel-heading">📖 Cheat Codes</div>
+            <input class="cheat-search" id="cheatSearch" type="search"
+                   placeholder="Search Java topics..." aria-label="Search Java cheat codes">
+            <div class="cheat-results" id="cheatResults"></div>
+        </aside>
+    </div>
 
     <section class="panel">
         <div class="panel-heading">Program Input</div>
@@ -280,6 +312,66 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
 
 <script th:inline="javascript">
+
+
+    // CHEAT CODES: read-only reference; does not modify editor models or saved files.
+    const cheatTopics = [["Basics", "Printing", "System.out.println(\"Hello!\");\nSystem.out.print(\"Same line\");", "println adds a newline; print does not."], ["Basics", "Variables", "int score = 10;\ndouble price = 2.50;\nboolean won = true;\nString name = \"Alex\";", "Declare a type and name, then assign a value."], ["Basics", "Scanner input", "import java.util.Scanner;\n// Inside main:\nScanner input = new Scanner(System.in);\nSystem.out.print(\"Name? \");\nString name = input.nextLine();\nint age = input.nextInt();", "Use Scanner to read user input. After nextInt(), call nextLine() before reading another full line."], ["Basics", "Math and random", "int remainder = 10 % 3;\ndouble root = Math.sqrt(25);\nint die = (int)(Math.random() * 6) + 1;", "Integer division discards the decimal part. Random die values are 1–6."], ["Decisions", "If / else", "if (score >= 90) {\n    System.out.println(\"A\");\n} else if (score >= 80) {\n    System.out.println(\"B\");\n} else {\n    System.out.println(\"Keep practicing\");\n}", "Conditions must evaluate to true or false."], ["Decisions", "Comparisons and logic", "boolean same = x == y;\nboolean different = x != y;\nboolean both = x > 0 && y > 0;\nboolean either = x > 0 || y > 0;\nboolean notReady = !ready;", "Use .equals() to compare String contents."], ["Loops", "For loop", "for (int i = 0; i < 5; i++) {\n    System.out.println(i);\n}", "Prints 0 through 4."], ["Loops", "While loop", "int count = 3;\nwhile (count > 0) {\n    System.out.println(count);\n    count--;\n}", "Repeats while the condition is true."], ["Methods", "Void method", "public static void greet(String name) {\n    System.out.println(\"Hello, \" + name);\n}\n// Call from main:\ngreet(\"Alex\");", "Place methods inside the class, outside main."], ["Methods", "Return a value", "public static int square(int number) {\n    return number * number;\n}\n// Call from main:\nint answer = square(5);", "The return type tells Java what the method gives back."], ["Strings", "String methods", "String word = \"Dragon\";\nint length = word.length();\nchar first = word.charAt(0);\nboolean match = word.equals(\"Dragon\");\nString part = word.substring(0, 3);", "String indexes start at zero. substring end index is excluded."], ["Arrays & Lists", "Arrays", "int[] scores = {10, 20, 30};\nSystem.out.println(scores[0]);\nfor (int score : scores) {\n    System.out.println(score);\n}", "Arrays have a fixed length; use scores.length."], ["Arrays & Lists", "ArrayList", "import java.util.ArrayList;\n// Inside main:\nArrayList<String> names = new ArrayList<>();\nnames.add(\"Alex\");\nSystem.out.println(names.get(0));\nnames.remove(0);", "Use names.size() for the number of items."], ["Classes", "Creating objects", "public class Player {\n    String name;\n    public Player(String name) {\n        this.name = name;\n    }\n}\n// In Main.java:\nPlayer p = new Player(\"Alex\");", "Save a public Player class in Player.java."], ["Classes", "Main method", "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Ready!\");\n    }\n}", "The program starts in main."], ["Swing", "JFrame window", "import javax.swing.*;\npublic class Main {\n    public static void main(String[] args) {\n        SwingUtilities.invokeLater(() -> {\n            JFrame frame = new JFrame(\"Hello\");\n            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n            frame.add(new JLabel(\"Hello!\"));\n            frame.setSize(300, 200);\n            frame.setVisible(true);\n        });\n    }\n}", "Swing requires a graphical display. A headless runner may not display windows."], ["Swing", "Button click", "JButton button = new JButton(\"Click me\");\nbutton.addActionListener(e -> {\n    System.out.println(\"Clicked!\");\n});", "Add the button to a Swing container such as a JFrame."]];
+    const cheatArea = document.getElementById("editorArea");
+    const cheatToggle = document.getElementById("cheatToggle");
+    const cheatSearch = document.getElementById("cheatSearch");
+    const cheatResults = document.getElementById("cheatResults");
+
+    function renderCheatCodes() {
+        const query = cheatSearch.value.trim().toLowerCase();
+        cheatResults.replaceChildren();
+        let count = 0;
+        for (const [category, title, example, description] of cheatTopics) {
+            if (!(`${category} ${title} ${example} ${description}`.toLowerCase().includes(query))) continue;
+            count++;
+            const details = document.createElement("details");
+            details.className = "cheat-topic";
+            if (query) details.open = true;
+            const summary = document.createElement("summary");
+            summary.textContent = `${category} · ${title}`;
+            const content = document.createElement("div");
+            content.className = "cheat-content";
+            const explanation = document.createElement("p");
+            explanation.textContent = description;
+            const code = document.createElement("pre");
+            code.textContent = example;
+            const copy = document.createElement("button");
+            copy.type = "button";
+            copy.className = "cheat-copy";
+            copy.textContent = "Copy example";
+            copy.addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(example);
+                    copy.textContent = "Copied!";
+                    setTimeout(() => copy.textContent = "Copy example", 1500);
+                } catch (error) {
+                    copy.textContent = "Select and copy the code";
+                }
+            });
+            content.append(explanation, code, copy);
+            details.append(summary, content);
+            cheatResults.appendChild(details);
+        }
+        if (!count) {
+            const empty = document.createElement("p");
+            empty.className = "hint";
+            empty.textContent = "No matching Cheat Codes found.";
+            cheatResults.appendChild(empty);
+        }
+    }
+    cheatToggle.addEventListener("click", () => {
+        const open = cheatArea.classList.toggle("cheats-open");
+        cheatToggle.setAttribute("aria-expanded", String(open));
+        cheatToggle.textContent = open ? "✕ Close Cheat Codes" : "📖 Cheat Codes";
+        if (open) cheatSearch.focus();
+        if (typeof resizeEditor === "function") requestAnimationFrame(resizeEditor);
+    });
+    cheatSearch.addEventListener("input", renderCheatCodes);
+    renderCheatCodes();
 
     // =======================================
     // TEACHER / STUDENT CONFIGURATION

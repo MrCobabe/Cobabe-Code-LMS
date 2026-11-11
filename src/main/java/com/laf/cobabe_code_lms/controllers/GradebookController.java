@@ -104,12 +104,10 @@ public class GradebookController {
 
         classStudents.sort(
                 Comparator.comparing(
-                        s -> s.name == null
-                                ? ""
-                                : s.name
-                                .replace('\u00A0', ' ')
-                                .replace("\uFEFF", "")
-                                .strip(),
+                        (Student s) -> lastNameSortKey(s.name),
+                        String.CASE_INSENSITIVE_ORDER
+                ).thenComparing(
+                        s -> normalizedStudentName(s.name),
                         String.CASE_INSENSITIVE_ORDER
                 )
         );
@@ -626,5 +624,32 @@ public class GradebookController {
         return classId == null
                 ? "redirect:/teacher/gradebook"
                 : "redirect:/teacher/gradebook?classId=" + classId;
+    }
+    private String normalizedStudentName(String name) {
+        if (name == null) {
+            return "";
+        }
+
+        return name
+                .replace('\u00A0', ' ')
+                .replace("\uFEFF", "")
+                .strip()
+                .replaceAll("\\s+", " ");
+    }
+
+    private String lastNameSortKey(String name) {
+        String normalized = normalizedStudentName(name);
+
+        if (normalized.isEmpty()) {
+            return "";
+        }
+
+        int lastSpace = normalized.lastIndexOf(' ');
+
+        if (lastSpace < 0) {
+            return normalized;
+        }
+
+        return normalized.substring(lastSpace + 1);
     }
 }
